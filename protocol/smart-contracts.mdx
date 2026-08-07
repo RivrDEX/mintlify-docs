@@ -1,29 +1,38 @@
 ---
 title: "Smart contracts"
-description: "An overview of RivrDEX's contract architecture — Factory, Pair, and Router — built with Gear on Vara Network."
+description: "RivrDEX's on-chain architecture and the official deployed contract addresses on Vara Network mainnet."
 ---
 
-RivrDEX is built on **Gear smart contracts** — WASM-based programs running on Vara Network. The architecture is inspired by Uniswap v2, with three core contract types working together.
+RivrDEX is built on **Gear smart contracts** — WASM-based programs running on Vara Network. The architecture is inspired by Uniswap v2: a Factory that deploys pools, and self-contained Pair contracts that hold reserves and execute swaps directly.
 
-<Note>
-  Contract addresses for the current deployment are available on the official RivrDEX GitHub and website.
-</Note>
+## Official contract addresses
+
+The canonical program IDs for the current **Vara Network mainnet** deployment. This page is the single official source — bookmark it.
+
+| Contract | Program ID |
+|---|---|
+| **Factory** | `0x943b74e9655497ee984022c7ecd6c5016edacc8eaf3a372d81c95efa83dd3f21` |
+| **wVARA / wUSDT Pair** | `0x038534fe3ec91c4a9b4074f14908bfeca6358da0515772a428d8c489fdd134a1` |
+| **wVARA token** (VFT, 12 decimals) | `0x29c42c668012b1ce20720e4615229215023281ef4676fdc77bf047d7fbcb9d17` |
+| **wUSDT token** (VFT, 6 decimals) | `0x4255ff4a87a4c13dc39f74ace8c4948bbef2f75fb639d66639a1cfcc99e6243e` |
+
+Inspect any of them live in [Gear IDEA](https://idea.gear-tech.io/programs?node=wss%3A%2F%2Frpc.vara.network) — paste the program ID into the search on Vara Mainnet. For example, the [Factory](https://idea.gear-tech.io/programs/0x943b74e9655497ee984022c7ecd6c5016edacc8eaf3a372d81c95efa83dd3f21) or the [wVARA/wUSDT Pair](https://idea.gear-tech.io/programs/0x038534fe3ec91c4a9b4074f14908bfeca6358da0515772a428d8c489fdd134a1).
 
 <Warning>
-  Always verify contract addresses from official sources before interacting. Do not use addresses shared in community channels, social media, or unofficial sites.
+  Always verify contract addresses against this page before interacting. Do not trust addresses shared in community channels, social media, DMs, or unofficial sites.
 </Warning>
 
 ## Contract architecture
 
 <CardGroup cols={3}>
   <Card title="Factory" icon="industry">
-    Deploys new pair contracts and maintains a registry of all trading pairs.
+    Deploys new pair contracts and maintains the registry of all trading pairs.
   </Card>
   <Card title="Pair" icon="arrows-split-up-and-left">
-    Each trading pair is its own contract, holding token reserves and managing LP token state.
+    Each trading pair is its own contract: it holds the reserves, mints LP tokens, and executes swaps directly.
   </Card>
-  <Card title="Router" icon="route">
-    The user-facing entry point. Handles swaps, liquidity operations, and multi-hop routing.
+  <Card title="Wrapped tokens" icon="coins">
+    wVARA and wUSDT are VFT (Vara Fungible Token) programs — the assets the pool trades.
   </Card>
 </CardGroup>
 
@@ -35,46 +44,35 @@ The Factory is the root of the protocol. Its responsibilities:
 - Maintain a registry mapping token pairs to their Pair contract addresses
 - Ensure each token pair has exactly one canonical pool
 
-Anyone can call the Factory to create a new pair for any two tokens — no permission required.
+Anyone can call the Factory to create a new pair for any two tokens — no permission required. You can read the live registry yourself with the Factory's `Pairs` query.
 
 ### Pair contracts
 
-Each trading pair (e.g., VARA/wUSDT) is managed by its own isolated Pair contract. Each Pair:
+Each trading pair (e.g., wVARA/wUSDT) is managed by its own isolated Pair contract. Each Pair:
 
 - Holds the reserves of both tokens
-- Tracks LP token balances for all liquidity providers
-- Executes the constant product formula on every swap
-- Collects and retains swap fees within its reserves
+- Is itself the LP token (a VFT service) — it mints and burns LP balances for liquidity providers
+- Executes the constant product formula and performs swaps **directly** — there is no separate router contract; swap, add-liquidity, and remove-liquidity messages go straight to the Pair
+- Collects swap fees into its reserves (LP share) and accrues the protocol share for treasury withdrawal
 
-Because each pair is a separate contract, adding a new token to the ecosystem never affects existing pools.
+Because each pair is a separate contract, adding a new token to the ecosystem never affects existing pools. The RivrDEX web interface constructs and sends all these messages for you.
 
-### Router contract
+## Custody and administration
 
-The Router is the contract you interact with directly when using the RivrDEX interface. It:
-
-- Provides a safe, user-friendly interface for swaps and liquidity operations
-- Handles slippage checks and deadline enforcement (reverts the transaction if conditions aren't met)
-- Routes multi-hop swaps across intermediate pairs when a direct pair doesn't exist
-- Calculates optimal amounts in and out before calling the underlying Pair contracts
-
-You do not need to interact with Pair contracts directly — the Router handles everything.
-
-## Non-custodial design
-
-The contracts hold user assets directly in their reserves, but **no administrator or team wallet has any special access to those funds**. Liquidity can only be withdrawn by redeeming LP tokens from the same address that deposited them. There are no admin keys, pause functions, or upgrade mechanisms that could affect user funds.
+User funds live in the Pair's reserves and can only be withdrawn by redeeming LP tokens from the address that holds them — the team cannot spend or redirect your balance in normal operation. Like most production AMMs, the contracts do include a small set of admin functions (pause/resume and an emergency liquidity-migration mechanism) intended for incident recovery and protocol upgrades. These are held by the core team and their use would be visible on-chain.
 
 ## Open-source
 
-All RivrDEX contracts are publicly viewable. You can audit the logic, verify behavior, and confirm there are no hidden mechanisms. Check the official GitHub for the current source.
+The contract source code is public: [gear-foundation/vara-amm](https://github.com/gear-foundation/vara-amm) — the repository the current deployment is built from. You can audit the logic, verify behavior, and build against the same IDL files the app uses.
 
 ## WASM, not EVM
 
 Vara Network uses **Gear's actor model** and compiles contracts to **WebAssembly (WASM)** — not Ethereum's EVM bytecode. This means:
 
 - You cannot interact with RivrDEX contracts using MetaMask, ethers.js, or other EVM tooling
-- You need **Vara-compatible tooling** such as [Gear.js](https://github.com/gear-tech/gear-js) or the [Polkadot.js API](https://polkadot.js.org/docs/api/)
+- You need **Vara-compatible tooling** such as [Gear.js](https://github.com/gear-tech/gear-js) with [Sails](https://github.com/gear-tech/sails), or the [Polkadot.js API](https://polkadot.js.org/docs/api/)
 - The RivrDEX web interface handles all contract interactions for you — no manual tooling required for standard use
 
 <Info>
-  If you are building an integration or bot on top of RivrDEX, use Gear.js or the Polkadot.js API to construct and send messages to the contract addresses listed on the official RivrDEX website at [rivrdex.io](https://rivrdex.io).
+  Building an integration or a bot? Use Gear.js/Sails with the IDL files from the [source repository](https://github.com/gear-foundation/vara-amm) and the program IDs from the table above.
 </Info>
