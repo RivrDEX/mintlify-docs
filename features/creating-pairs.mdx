@@ -1,67 +1,88 @@
 ---
-title: "Creating a trading pair"
-description: "Deploy a new liquidity pool for any two tokens on Vara Network. No approval required — anyone can create a pair."
+title: "Launch your token on RivrDEX"
+description: "Create a token on Vara Network and make it tradeable on RivrDEX — no code required. Two stages: create the token, then create the pair."
 ---
 
-A trading pair is a liquidity pool that holds two tokens and allows users to swap between them. RivrDEX is fully permissionless — you can create a new pool for any two Vara tokens without approval from anyone.
+RivrDEX is fully permissionless: anyone can bring a new token to market without approval from anyone. The whole journey takes two stages — first your token goes live on Vara Network, then you create its trading pair on RivrDEX and seed it with liquidity.
 
-## Who should create a pair?
+## Stage 1 — Create your token on Vara
 
-Creating a pair is primarily useful if you:
+Your token needs to exist as a **VFT program** (Vara Fungible Token — Vara's fungible token standard). There are two ways to get there:
 
-- Are launching a new token and want it to be tradeable on RivrDEX.
-- Want to enable trading between two tokens that don't have an existing pool.
-- Are bootstrapping liquidity for a new market.
-
-Once created, the pair is live and open — anyone can trade against it or add liquidity.
-
-## How initial price is set
-
-The first deposit into a new pool establishes the starting price. The ratio of the two tokens you deposit determines that price. For example:
-
-- Depositing 1,000 TOKEN and 10 VARA sets an initial price of **0.01 VARA per TOKEN** (or 100 TOKEN per VARA).
-- There is no oracle or external price feed — the ratio you set *is* the market price at launch.
-
-<Warning>
-Set the initial price carefully. If you set it significantly above or below the fair market value, arbitrage bots will immediately trade against your pool to bring the price in line — at your expense. You will effectively sell your deposited tokens at the wrong price.
-
-Before creating a pair, verify the current market price of both tokens and deposit them at the correct ratio.
-</Warning>
-
-## How to create a pair
+### Option A — Tokenator (easiest, no code)
 
 <Steps>
-  <Step title="Go to Pools">
-    Open [app.rivrdex.io](https://app.rivrdex.io) and navigate to **Pools**.
+  <Step title="Open Tokenator">
+    Go to [tokenator.club](https://tokenator.club/) and connect your Vara wallet.
   </Step>
-  <Step title="Select Create Pair">
-    Click **Create Pair**. If you don't see this option, make sure your wallet is connected.
+  <Step title="Describe your token">
+    Set the token's name, ticker symbol, supply, and logo.
   </Step>
-  <Step title="Select your two tokens">
-    Use the token selectors to choose the two tokens for your new pool. You can select any two Vara-compatible tokens.
-  </Step>
-  <Step title="Enter the initial deposit amounts">
-    Enter the amount of each token you want to deposit. The ratio between these amounts sets the starting price of the pair.
-
-    - Double-check the ratio matches the intended market price before proceeding.
-    - There is no minimum deposit, but more initial liquidity means less price impact for early traders.
-  </Step>
-  <Step title="Review and confirm">
-    Review the pair details, initial price, and your deposit amounts. Click **Create and deposit**, then approve the transaction in your wallet.
-  </Step>
-  <Step title="Pair is live">
-    Once the transaction confirms, the pool is deployed and active. You receive LP tokens representing your initial liquidity position, and the pair is immediately available for trading and additional liquidity deposits.
+  <Step title="Deploy">
+    Confirm the deployment — the token program is uploaded to Vara Network in minutes, and full ownership stays with you.
   </Step>
 </Steps>
+
+### Option B — Gear IDEA (advanced)
+
+<Steps>
+  <Step title="Follow the official VFT guide">
+    The step-by-step walkthrough lives in the Vara documentation: [Launch a VFT](https://wiki.gear.foundation/docs/vara-network/examples/Standards/vft/launch-vft).
+  </Step>
+  <Step title="Upload through Gear IDEA">
+    Upload the VFT program at [idea.gear-tech.io](https://idea.gear-tech.io), sign the transactions, and your token is live on the network.
+  </Step>
+</Steps>
+
+<Note>
+Deploying costs network fees, so you'll need some VARA in your wallet. If your balance is empty, open your account balance in [Gear IDEA](https://idea.gear-tech.io) (top-right corner) and press **Get Mainnet Balance** — it tops you up with around 100 VARA, more than enough for the fees.
+</Note>
+
+After either option, **copy your token's contract address** (`0x…`) — you'll need it in Stage 2. You can find it in Tokenator, or in Gear IDEA under **Programs** (filter by *Vara Fungible Token*).
+
+## Stage 2 — Create the trading pair on RivrDEX
+
+<Steps>
+  <Step title="Open the Pool page">
+    Go to [app.rivrdex.io](https://app.rivrdex.io), connect your wallet, and open **Pool**.
+  </Step>
+  <Step title="Start a new position">
+    Click **New Position** — the **Add Liquidity** tab opens.
+  </Step>
+  <Step title="Import your token">
+    Click the token selector on **Token 1** and paste your token's contract address into the **"Search by token or address"** field.
+  </Step>
+  <Step title="Confirm the import">
+    The token import window appears. Double-check the address is correct, read the warning, confirm you understand the risks, and continue.
+  </Step>
+  <Step title="Select the second token">
+    Pick the other side of the pair — for example **wUSDT** or **VARA**.
+  </Step>
+  <Step title="Create the pair">
+    If this pair doesn't exist yet, you'll see: *"The selected token pair does not exist yet. Click Create Pair to set it up and add liquidity in the next step."* Click **Create Pair** and sign the transaction.
+  </Step>
+  <Step title="Seed the pool">
+    In the next step, deposit both tokens to provide the initial liquidity. Your pair is now live — anyone can trade against it or add liquidity.
+  </Step>
+</Steps>
+
+## Set the initial price carefully
+
+The ratio of your first deposit sets the starting price of the pool. For example, depositing 1,000 TOKEN and 10 VARA sets a price of 0.01 VARA per TOKEN. There is no oracle — **your ratio is the market price at launch**.
+
+<Warning>
+If you set the initial price far from fair value, arbitrage will immediately trade against your pool at your expense — you will effectively sell your deposited tokens at the wrong price. Check the market price of both tokens before seeding the pool.
+</Warning>
+
+## Safety notes
+
+- Custom tokens on Vara can be created by anyone, with any name or symbol. **Always verify the contract address** before importing, providing liquidity, or swapping — an unverified token may not be tradeable back.
+- Creating a pair is permissionless: no approval needed, and the pair is public immediately after creation.
 
 ## After creation
 
 Once your pair is live:
 
 - Any user can swap between the two tokens using the [Swap](/features/swapping) interface.
-- Any user can add liquidity to the pool and earn a share of the 0.3% LP fee.
+- Any user can add liquidity to the pool and earn a share of the 0.3% LP fee — including your own seed deposit, which earns from the very first trade.
 - The price adjusts automatically as trades occur, following the constant product formula (`x * y = k`).
-
-<Note>
-Your initial deposit earns swap fees from the moment the pair is created. Every trade in the pool contributes 0.3% to liquidity providers, distributed in proportion to pool share.
-</Note>
