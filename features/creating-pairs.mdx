@@ -63,12 +63,22 @@ After either option, **copy your token's contract address** (`0x…`) — you'll
   </Step>
   <Step title="Seed the pool">
     In the next step, deposit both tokens to provide the initial liquidity. Your pair is now live — anyone can trade against it or add liquidity.
+
+    <Warning>
+    **The first deposit into a new pool must be worth at least \$1,000 in total.** If it's less, the **Add Liquidity** button stays disabled. The app says "we recommend", but this is a hard minimum.
+
+    A new token has no price yet, so the app values it at the price you set. Both sides count the same, which means you need about **\$500 in wUSDT or wVARA plus the same value in your token**. Add a little extra, because the dollar estimate moves with prices.
+
+    Example: 520 wUSDT + 1,000,000 TOKEN. The starting price is 0.00052 wUSDT per TOKEN, and the pool is worth about \$1,040.
+
+    The minimum only applies to this first deposit. Creating the pair has no minimum, and once the pool has liquidity, anyone can add any amount. It's there to protect traders: in a tiny pool, the price can be moved with almost no money.
+    </Warning>
   </Step>
 </Steps>
 
 ## Set the initial price carefully
 
-The ratio of your first deposit sets the starting price of the pool. For example, depositing 1,000 TOKEN and 10 VARA sets a price of 0.01 VARA per TOKEN. There is no oracle — **your ratio is the market price at launch**.
+The ratio of your first deposit sets the starting price of the pool. For example, depositing 1,000,000 TOKEN and 520 wUSDT sets a price of 0.00052 wUSDT per TOKEN. There is no oracle — **your ratio is the market price at launch**.
 
 <Warning>
 If you set the initial price far from fair value, arbitrage will immediately trade against your pool at your expense — you will effectively sell your deposited tokens at the wrong price. Check the market price of both tokens before seeding the pool.

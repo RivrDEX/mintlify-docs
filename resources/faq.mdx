@@ -45,6 +45,14 @@ description: Answers to common questions about RivrDEX — fees, wallets, liquid
     Yes. RivrDEX is permissionless — anyone can create a new pair by depositing both tokens into a new pool contract. You set the initial price by choosing the ratio of tokens you deposit. Once created, the pair is immediately available for other users to trade and provide liquidity to.
   </Accordion>
 
+  <Accordion title="Why is Add Liquidity disabled for my new pool?">
+    The first deposit into a new pool must be worth at least **\$1,000** in total. Below that, the **Add Liquidity** button stays disabled, even though the app words it as a recommendation.
+
+    A new token with no price yet is valued at the price you set, so both sides count the same: you need about **\$500 in wUSDT or wVARA** plus the same value in your token. Creating the pair has no minimum, and pools that already have liquidity accept any amount.
+
+    The minimum protects traders: in a tiny pool, the price can be moved with almost no money. See [Launch your token](/features/creating-pairs) for the full steps.
+  </Accordion>
+
   <Accordion title="Is RivrDEX open-source?">
     Yes. All RivrDEX smart contracts are public and auditable. You can review the on-chain code directly on GitHub. Open-source development means anyone can verify how the protocol works and that there are no hidden mechanisms. See the [Links](/resources/links) page for the repository.
   </Accordion>
