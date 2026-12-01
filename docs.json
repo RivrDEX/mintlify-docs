@@ -48,7 +48,8 @@
         "pages": [
           "features/swapping",
           "features/providing-liquidity",
-          "features/creating-pairs"
+          "features/creating-pairs",
+          "features/ai-agents"
         ]
       },
       {
