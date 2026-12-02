@@ -99,6 +99,10 @@
       {
         "label": "Discord",
         "href": "https://discord.gg/rivrdex"
+      },
+      {
+        "label": "Helper bot",
+        "href": "https://rivrdex.io/bot"
       }
     ],
     "primary": {
